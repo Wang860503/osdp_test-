@@ -80,10 +80,10 @@ int64_t osdp_millis_now()
 int sample_cp_send_func(void *data, uint8_t *buf, int len)
 {
 	UART_HandleTypeDef *huart = (UART_HandleTypeDef *)data;
-		if (HAL_UART_Transmit(huart, buf, (uint16_t)len, 100) == HAL_OK) {
-			return len;
-		}
-		return -1;
+	if (HAL_UART_Transmit(huart, buf, (uint16_t)len, 100) == HAL_OK) {
+		return len;
+	}
+	return -1;
 }
 
 int sample_cp_recv_func(void *data, uint8_t *buf, int len)
@@ -128,7 +128,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 
 osdp_pd_info_t pd_info[] = {
 	{
-		.address = 101,
+		.address = 0,
 		.baud_rate = 115200,
 		.flags = 0,
 		.scbk = NULL,
@@ -363,6 +363,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   setvbuf(stdout, NULL, _IONBF, 0);
   HAL_UART_Receive_IT(&huart2, &uart_rx_byte, 1);
+  printf("hello osdp\n");
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -373,14 +374,13 @@ int main(void)
     osdp_logger_init("osdp::cp", OSDP_LOG_INFO, NULL);
 
     ctx = osdp_cp_setup(&cp_channel, 1, pd_info);
+
     if (ctx == NULL) {
         Error_Handler();
     }
 
     osdp_cp_set_command_completion_callback(ctx, cp_command_completion, NULL);
     osdp_cp_set_event_callback(ctx, osdp_event_callback, NULL);
-
-    printf("hello osdp\n");
 
     while (1) {
         uint8_t online_mask = 0;

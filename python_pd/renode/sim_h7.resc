@@ -1,0 +1,17 @@
+mach create "stm32h7_osdp"
+machine LoadPlatformDescription @platforms/cpus/stm32h743.repl
+
+sysbus Unregister sysbus.pwr
+machine LoadPlatformDescription @D:/Program/renode-latest.windows-portable/renode_1.17.1+20261202gite54aa9c54-portable/stm32h7a3_pwr.repl
+
+# 載入你編譯出的 ELF 執行檔
+sysbus LoadELF @C:\Users\105799\Desktop\osdp_test\osdp_test\Debug\osdp_test.elf
+
+# 開啟 USART1 視窗監看 printf 輸出
+showAnalyzer sysbus.usart1
+
+# 將 USART2 (OSDP RS-485) 轉發到 TCP Port 3456
+emulation CreateServerSocketTerminal 3456 "osdp_bus" false
+connector Connect sysbus.usart2 osdp_bus
+
+start

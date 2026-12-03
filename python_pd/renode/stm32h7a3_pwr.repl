@@ -1,0 +1,13 @@
+sram_axi_ext: Memory.MappedMemory @ sysbus 0x24080000
+    size: 0x00080000
+
+pwr_h7a3: Python.PythonPeripheral @ sysbus 0x58024800
+    size: 0x400
+    initable: false
+    script: '''
+if request.IsRead:
+    if request.Offset == 0x04 or request.Offset == 0x18:
+        request.Value = 0x00002000
+    else:
+        request.Value = 0
+'''
